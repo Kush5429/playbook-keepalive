@@ -1,0 +1,33 @@
+name: Playbook keep-alive
+
+on:
+  schedule:
+    # Sundays and Wednesdays at 03:30 UTC (9:00 AM IST).
+    - cron: "30 3 * * 0,3"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playbook-keepalive
+  cancel-in-progress: false
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Show activity in Playbook
+        env:
+          PLAYBOOK_TOKEN: ${{ secrets.PLAYBOOK_TOKEN }}
+          PLAYBOOK_ORG: ${{ vars.PLAYBOOK_ORG }}
+        run: python keepalive.py
